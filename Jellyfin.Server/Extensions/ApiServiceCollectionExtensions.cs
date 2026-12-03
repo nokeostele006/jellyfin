@@ -20,6 +20,7 @@ using Jellyfin.Api.Controllers;
 using Jellyfin.Api.Formatters;
 using Jellyfin.Api.Helpers;
 using Jellyfin.Api.ModelBinders;
+using Jellyfin.Api.PublicAccess;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Extensions.Json;
@@ -133,6 +134,9 @@ namespace Jellyfin.Server.Extensions
                     opts.OutputFormatters.Add(new XmlOutputFormatter());
 
                     opts.ModelBinderProviders.Insert(0, new NullableEnumModelBinderProvider());
+
+                    // Strips file system details from responses to anonymous catalog visitors.
+                    opts.Filters.Add<PublicCatalogResultFilter>();
 
                     if (!serverConfiguration.EnableObsoleteEndpoints)
                     {

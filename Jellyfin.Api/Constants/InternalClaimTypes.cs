@@ -39,4 +39,9 @@ public static class InternalClaimTypes
     /// Is Api Key.
     /// </summary>
     public const string IsApiKey = "Jellyfin-IsApiKey";
+
+    /// <summary>
+    /// Is the public catalog user, mapped for a request without a token.
+    /// </summary>
+    public const string IsPublicCatalog = "Jellyfin-IsPublicCatalog";
 }

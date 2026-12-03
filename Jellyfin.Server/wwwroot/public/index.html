@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Katalog Publik</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101010;
+      --panel: #1c1c1c;
+      --panel-2: #262626;
+      --text: #e6e6e6;
+      --muted: #9a9a9a;
+      --accent: #00a4dc;
+      --ok: #4caf50;
+      --warn: #ffb300;
+      --danger: #e05a4f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid #000;
+    }
+
+    header h1 { font-size: 18px; margin: 0; flex: 0 0 auto; }
+
+    .grow { flex: 1 1 240px; }
+
+    input[type="text"], input[type="password"], input[type="search"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #3a3a3a;
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    button, .button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    button.secondary, .button.secondary { background: #3a3a3a; }
+    button:disabled { opacity: .5; cursor: default; }
+
+    nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px 0; }
+
+    nav button { background: var(--panel-2); }
+    nav button.active { background: var(--accent); }
+
+    main { padding: 18px 24px 48px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .card { cursor: pointer; }
+    .card .poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+    .card .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .title { margin-top: 8px; font-size: 14px; line-height: 1.3; }
+    .card .sub { font-size: 12px; color: var(--muted); }
+
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--warn);
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .muted { color: var(--muted); }
+    .center { text-align: center; padding: 32px 0; }
+    .hidden { display: none !important; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, .75);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px;
+      overflow-y: auto;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 820px;
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .dialog.small { max-width: 380px; }
+
+    .detail { display: flex; gap: 22px; flex-wrap: wrap; }
+    .detail .poster { width: 220px; flex: 0 0 auto; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+    .detail .poster img { width: 100%; display: block; }
+    .detail .info { flex: 1 1 320px; min-width: 260px; }
+    .detail h2 { margin: 0 0 6px; font-size: 22px; }
+    .detail p { line-height: 1.55; }
+
+    .box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+
+    .box h3 { margin: 0 0 8px; font-size: 15px; }
+    .price { font-size: 18px; font-weight: 700; }
+    .ok { color: var(--ok); }
+    .danger { color: var(--danger); }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; }
+
+    ul.list { list-style: none; margin: 0; padding: 0; }
+    ul.list li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    ul.list li:hover { background: var(--panel-2); }
+    ul.list li img { width: 96px; height: 54px; object-fit: cover; border-radius: 4px; background: #000; flex: 0 0 auto; }
+
+    .close { float: right; background: transparent; font-size: 20px; padding: 0 6px; }
+    label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+    .error { margin-top: 10px; color: var(--danger); font-size: 13px; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #3a3a3a;
+    }
+    .pill.paid { background: var(--ok); color: #000; }
+    .pill.pending { background: var(--warn); color: #000; }
+    .pill.expired, .pill.failed { background: var(--danger); color: #fff; }
+    .order h3 { margin: 0; font-size: 15px; }
+    .order .line { margin-top: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="serverName">Katalog Publik</h1>
+    <div class="grow">
+      <input id="search" type="search" placeholder="Cari judul..." autocomplete="off" />
+    </div>
+    <span id="userLabel" class="muted"></span>
+    <button id="loginButton" type="button">Login</button>
+    <button id="logoutButton" type="button" class="secondary hidden">Keluar</button>
+    <button id="ordersButton" type="button" class="secondary hidden">Pesanan</button>
+    <a id="adminLink" class="button secondary hidden" href="admin.html">Panel admin</a>
+    <a id="appLink" class="button secondary" href="#">Buka Jellyfin</a>
+  </header>
+
+  <nav id="views"></nav>
+
+  <main>
+    <div id="notice" class="center muted">Memuat...</div>
+    <div id="grid" class="grid"></div>
+    <div id="more" class="center hidden"><button id="moreButton" type="button" class="secondary">Muat lagi</button></div>
+  </main>
+
+  <div id="itemModal" class="modal hidden">
+    <div class="dialog">
+      <button class="close" type="button" data-close="itemModal">&times;</button>
+      <div id="itemBody"></div>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal hidden">
+    <div class="dialog small">
+      <button class="close" type="button" data-close="loginModal">&times;</button>
+      <h2 style="margin-top:0;font-size:18px;">Login</h2>
+      <form id="loginForm">
+        <label for="username">Nama pengguna</label>
+        <input id="username" type="text" autocomplete="username" required />
+        <label for="password">Kata sandi</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <div class="row" style="margin-top:16px;">
+          <button id="loginSubmit" type="submit">Masuk</button>
+        </div>
+        <div id="loginError" class="error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="ordersModal" class="modal hidden">
+    <div class="dialog">
+      <button class="close" type="button" data-close="ordersModal">&times;</button>
+      <h2 style="margin-top:0;font-size:18px;">Pesanan saya</h2>
+      <div id="ordersBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TOKEN_KEY = 'jellyfin_public_token';
+      var USER_KEY = 'jellyfin_public_user';
+      var DEVICE_KEY = 'jellyfin_public_device';
+      var ADMIN_KEY = 'jellyfin_public_admin';
+      var PAGE_SIZE = 48;
+
+      // The API answers in PascalCase unless the camelCase profile is requested.
+      var ACCEPT = 'application/json; profile="CamelCase"';
+
+      // The page is served from {baseUrl}/public/index.html, the API lives at {baseUrl}.
+      var base = window.location.pathname.replace(/\/public(\/index\.html)?\/?$/, '');
+
+      function url(path) {
+        return base + path;
+      }
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function h(tag, props, children) {
+        var node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (key) {
+            var value = props[key];
+            if (value === null || value === undefined || value === false) {
+              return;
+            }
+
+            if (key === 'class') {
+              node.className = value;
+            } else if (key === 'text') {
+              node.textContent = value;
+            } else if (key.slice(0, 2) === 'on' && typeof value === 'function') {
+              node.addEventListener(key.slice(2), value);
+            } else {
+              node.setAttribute(key, value === true ? '' : value);
+            }
+          });
+        }
+
+        (children || []).forEach(function (child) {
+          if (child === null || child === undefined) {
+            return;
+          }
+
+          node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+        });
+
+        return node;
+      }
+
+      function clear(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function deviceId() {
+        var id = window.localStorage.getItem(DEVICE_KEY);
+        if (!id) {
+          id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          window.localStorage.setItem(DEVICE_KEY, id);
+        }
+
+        return id;
+      }
+
+      function authHeader(withToken) {
+        var value = 'MediaBrowser Client="Public Catalog", Device="Browser", DeviceId="' + deviceId() + '", Version="1.0"';
+        if (withToken && state.token) {
+          value += ', Token="' + state.token + '"';
+        }
+
+        return value;
+      }
+
+      var state = {
+        token: window.sessionStorage.getItem(TOKEN_KEY) || '',
+        userName: window.sessionStorage.getItem(USER_KEY) || '',
+        status: null,
+        views: [],
+        viewId: null,
+        items: [],
+        ppv: {},
+        startIndex: 0,
+        total: 0,
+        search: '',
+        mode: 'browse',
+        openItemId: '',
+        pollTimer: null,
+        isAdmin: window.sessionStorage.getItem(ADMIN_KEY) === '1',
+        orders: [],
+        itemNames: {}
+      };
+
+      function request(path, options) {
+        options = options || {};
+        var headers = { 'Accept': ACCEPT };
+        if (options.body) {
+          headers['Content-Type'] = 'application/json';
+        }
+
+        if (options.auth) {
+          headers['Authorization'] = authHeader(true);
+        }
+
+        return fetch(url(path), {
+          method: options.method || 'GET',
+          headers: headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        }).then(function (response) {
+          if (response.status === 204) {
+            return null;
+          }
+
+          return response.text().then(function (text) {
+            var data = null;
+            if (text) {
+              try {
+                data = JSON.parse(text);
+              } catch (e) {
+                data = null;
+              }
+            }
+
+            if (!response.ok) {
+              var message = (typeof data === 'string' ? data : (data && (data.detail || data.message || data.title))) || ('HTTP ' + response.status);
+              var error = new Error(message);
+              error.status = response.status;
+              throw error;
+            }
+
+            return data;
+          });
+        });
+      }
+
+      function formatIdr(value) {
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0
+        }).format(Number(value) || 0);
+      }
+
+      function formatUsdt(value) {
+        return (Number(value) || 0).toFixed(2) + ' USDT';
+      }
+
+      function formatDate(value) {
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? String(value) : date.toLocaleString('id-ID');
+      }
+
+      function safeLink(value) {
+        return /^https?:\/\//i.test(String(value || '')) ? value : '';
+      }
+
+      function formatRuntime(ticks) {
+        if (!ticks) {
+          return '';
+        }
+
+        var minutes = Math.round(Number(ticks) / 600000000);
+        if (minutes < 60) {
+          return minutes + ' mnt';
+        }
+
+        return Math.floor(minutes / 60) + ' jam ' + (minutes % 60) + ' mnt';
+      }
+
+      function imageUrl(itemId, tag, height) {
+        var query = '?maxHeight=' + (height || 360);
+        if (tag) {
+          query += '&tag=' + encodeURIComponent(tag);
+        }
+
+        return url('/Items/' + itemId + '/Images/Primary' + query);
+      }
+
+      function showNotice(text, isError) {
+        var notice = el('notice');
+        notice.textContent = text;
+        notice.className = isError ? 'center danger' : 'center muted';
+        notice.classList.remove('hidden');
+      }
+
+      function hideNotice() {
+        el('notice').classList.add('hidden');
+      }
+
+      function updateUserLabel() {
+        var loggedIn = Boolean(state.token);
+        el('userLabel').textContent = loggedIn ? state.userName : 'Tamu';
+        el('loginButton').classList.toggle('hidden', loggedIn);
+        el('logoutButton').classList.toggle('hidden', !loggedIn);
+        el('ordersButton').classList.toggle('hidden', !loggedIn);
+        el('adminLink').classList.toggle('hidden', !(loggedIn && state.isAdmin));
+      }
+
+      function setToken(token, userName, isAdmin) {
+        state.token = token || '';
+        state.userName = userName || '';
+        state.isAdmin = Boolean(isAdmin);
+        if (state.token) {
+          window.sessionStorage.setItem(TOKEN_KEY, state.token);
+          window.sessionStorage.setItem(USER_KEY, state.userName);
+        } else {
+          window.sessionStorage.removeItem(TOKEN_KEY);
+          window.sessionStorage.removeItem(USER_KEY);
+        }
+
+        if (state.token && state.isAdmin) {
+          window.sessionStorage.setItem(ADMIN_KEY, '1');
+        } else {
+          window.sessionStorage.removeItem(ADMIN_KEY);
+        }
+
+        updateUserLabel();
+      }
+
+      // ----- Catalog -----
+
+      function loadStatus() {
+        return request('/PublicLibrary/Status').then(function (status) {
+          state.status = status;
+          if (status.serverName) {
+            el('serverName').textContent = status.serverName;
+            document.title = status.serverName + ' - Katalog';
+          }
+
+          el('appLink').href = url('/web/');
+          if (!status.enabled) {
+            showNotice('Katalog publik belum diaktifkan oleh administrator.', true);
+            return false;
+          }
+
+          return true;
+        });
+      }
+
+      function loadViews() {
+        return request('/UserViews').then(function (result) {
+          state.views = (result && result.items) || [];
+          var nav = el('views');
+          clear(nav);
+          state.views.forEach(function (view) {
+            nav.appendChild(h('button', {
+              type: 'button',
+              text: view.name,
+              'data-id': view.id,
+              onclick: function () {
+                selectView(view.id);
+              }
+            }, null));
+          });
+
+          if (state.views.length > 0) {
+            selectView(state.views[0].id);
+          } else {
+            showNotice('Tidak ada library yang dapat ditampilkan.');
+          }
+        });
+      }
+
+      function typeForView(view) {
+        var map = {
+          movies: 'Movie',
+          tvshows: 'Series',
+          music: 'MusicAlbum',
+          boxsets: 'BoxSet',
+          playlists: 'Playlist',
+          books: 'Book'
+        };
+
+        return map[String(view.collectionType || '').toLowerCase()] || '';
+      }
+
+      function selectView(viewId) {
+        state.mode = 'browse';
+        state.viewId = viewId;
+        state.search = '';
+        el('search').value = '';
+        Array.prototype.forEach.call(el('views').children, function (button) {
+          button.classList.toggle('active', button.getAttribute('data-id') === viewId);
+        });
+
+        loadItems(true);
+      }
+
+      function loadItems(reset) {
+        if (reset) {
+          state.startIndex = 0;
+          state.items = [];
+          state.ppv = {};
+          el('grid').classList.add('hidden');
+          showNotice('Memuat...');
+        }
+
+        var query;
+        if (state.mode === 'search') {
+          query = '/Search/Hints?searchTerm=' + encodeURIComponent(state.search)
+            + '&includeItemTypes=Movie,Series,Episode&includeMedia=true&includePeople=false'
+            + '&startIndex=' + state.startIndex + '&limit=' + PAGE_SIZE;
+        } else {
+          var view = state.views.filter(function (candidate) {
+            return candidate.id === state.viewId;
+          })[0];
+          var itemType = view ? typeForView(view) : '';
+          query = '/Items?parentId=' + encodeURIComponent(state.viewId)
+            + '&recursive=' + (itemType ? 'true' : 'false')
+            + '&sortBy=SortName&sortOrder=Ascending'
+            + '&fields=Overview,PrimaryImageAspectRatio&enableUserData=false'
+            + '&startIndex=' + state.startIndex + '&limit=' + PAGE_SIZE;
+          if (itemType) {
+            query += '&includeItemTypes=' + itemType;
+          }
+        }
+
+        return request(query).then(function (result) {
+          var loaded = state.mode === 'search'
+            ? ((result && result.searchHints) || [])
+            : ((result && result.items) || []);
+
+          state.total = (result && result.totalRecordCount) || 0;
+          state.items = state.items.concat(loaded);
+          state.startIndex += loaded.length;
+          return loadPpvInfo(loaded).then(function () {
+            renderGrid(loaded);
+          });
+        }).catch(function (error) {
+          showNotice('Gagal memuat katalog: ' + error.message, true);
+        });
+      }
+
+      function loadPpvInfo(items) {
+        var ids = items.map(function (item) {
+          return state.mode === 'search' ? item.itemId : item.id;
+        }).filter(function (id) {
+          return Boolean(id);
+        });
+
+        if (!state.status || !state.status.payPerViewEnabled || ids.length === 0) {
+          return Promise.resolve();
+        }
+
+        return request('/PayPerView/Items?ids=' + ids.join(','), { auth: true }).then(function (infos) {
+          (infos || []).forEach(function (info) {
+            state.ppv[info.itemId] = info;
+          });
+        }).catch(function () {
+          // The catalog stays usable when the price lookup fails.
+        });
+      }
+
+      function itemIdOf(item) {
+        return state.mode === 'search' ? item.itemId : item.id;
+      }
+
+      function itemTitleOf(item) {
+        if (state.mode !== 'search') {
+          return item.name;
+        }
+
+        if (item.type === 'Episode' && item.series) {
+          return item.series + ' - ' + item.name;
+        }
+
+        return item.name;
+      }
+
+      function renderGrid(newItems) {
+        hideNotice();
+        var grid = el('grid');
+        grid.classList.remove('hidden');
+        var fragment = document.createDocumentFragment();
+
+        newItems.forEach(function (item) {
+          var id = itemIdOf(item);
+          var info = state.ppv[id];
+          var tag = state.mode === 'search' ? item.primaryImageTag : (item.imageTags && item.imageTags.Primary);
+          var poster = h('div', { class: 'poster' }, [
+            tag ? h('img', { src: imageUrl(id, tag), alt: '', loading: 'lazy', onerror: function () { this.remove(); } }, null) : null,
+            info && info.requiresPurchase ? h('span', { class: 'badge', text: info.hasAccess ? 'DIMILIKI' : 'PPV' }, null) : null
+          ]);
+
+          fragment.appendChild(h('div', {
+            class: 'card',
+            onclick: function () {
+              openItem(id);
+            }
+          }, [
+            poster,
+            h('div', { class: 'title', text: itemTitleOf(item) || '(tanpa judul)' }, null),
+            h('div', { class: 'sub', text: item.productionYear ? String(item.productionYear) : '' }, null)
+          ]));
+        });
+
+        grid.appendChild(fragment);
+        el('more').classList.toggle('hidden', state.startIndex >= state.total);
+        if (state.items.length === 0) {
+          showNotice('Tidak ada item untuk ditampilkan.');
+        }
+      }
+
+      // ----- Item detail and purchase -----
+
+      function openItem(itemId) {
+        stopPolling();
+        state.openItemId = itemId;
+        el('itemModal').classList.remove('hidden');
+        var body = el('itemBody');
+        clear(body);
+        body.appendChild(h('div', { class: 'center muted', text: 'Memuat...' }, null));
+
+        Promise.all([
+          request('/Items/' + itemId),
+          state.status && state.status.payPerViewEnabled
+            ? request('/PayPerView/Items/' + itemId, { auth: true }).catch(function () { return null; })
+            : Promise.resolve(null)
+        ]).then(function (results) {
+          var item = results[0];
+          var info = results[1];
+          if (info) {
+            state.ppv[itemId] = info;
+          }
+
+          renderItem(item, info || state.ppv[itemId]);
+        }).catch(function (error) {
+          clear(body);
+          body.appendChild(h('div', { class: 'center danger', text: 'Gagal memuat item: ' + error.message }, null));
+        });
+      }
+
+      function renderItem(item, info) {
+        var body = el('itemBody');
+        clear(body);
+
+        var tag = item.imageTags && item.imageTags.Primary;
+        var meta = [item.productionYear, formatRuntime(item.runTimeTicks)].filter(Boolean).join(' • ');
+        var infoBox = h('div', { class: 'info' }, [
+          h('h2', { text: item.name || '(tanpa judul)' }, null),
+          h('div', { class: 'muted', text: meta }, null),
+          item.genres && item.genres.length > 0
+            ? h('div', { class: 'muted', text: item.genres.join(', ') }, null)
+            : null,
+          h('p', { text: item.overview || 'Belum ada deskripsi.' }, null)
+        ]);
+
+        infoBox.appendChild(renderPpvBox(item, info));
+
+        if (item.type === 'Series') {
+          infoBox.appendChild(h('div', { class: 'box', id: 'episodesBox' }, [
+            h('h3', { text: 'Episode' }, null),
+            h('div', { class: 'muted', text: 'Memuat...' }, null)
+          ]));
+          loadSeasons(item.id);
+        } else if (item.type === 'Season' && item.seriesId) {
+          infoBox.appendChild(h('div', { class: 'box', id: 'episodesBox' }, [
+            h('h3', { text: 'Episode' }, null),
+            h('div', { class: 'muted', text: 'Memuat...' }, null)
+          ]));
+          loadEpisodes(item.seriesId, { id: item.id, name: item.name });
+        } else if (item.isFolder) {
+          infoBox.appendChild(h('div', { class: 'box', id: 'childrenBox' }, [
+            h('h3', { text: 'Isi folder' }, null),
+            h('div', { class: 'muted', text: 'Memuat...' }, null)
+          ]));
+          loadChildren(item.id);
+        }
+
+        body.appendChild(h('div', { class: 'detail' }, [
+          h('div', { class: 'poster' }, [
+            tag ? h('img', { src: imageUrl(item.id, tag, 520), alt: '', onerror: function () { this.remove(); } }, null) : null
+          ]),
+          infoBox
+        ]));
+      }
+
+      function renderPpvBox(item, info) {
+        if (!info || !info.requiresPurchase) {
+          return h('div', { class: 'box' }, [
+            h('div', { class: 'row' }, [
+              h('a', { class: 'button', href: url('/web/index.html#/details?id=' + item.id), text: 'Tonton di Jellyfin' }, null)
+            ]),
+            h('div', { class: 'muted', style: 'margin-top:8px;', text: 'Login diperlukan untuk memutar media.' }, null)
+          ]);
+        }
+
+        if (info.hasAccess) {
+          if (state.token) {
+            loadAccessExpiry(info, item.id);
+          }
+
+          return h('div', { class: 'box' }, [
+            h('h3', { class: 'ok', text: 'Akses aktif' }, null),
+            h('a', { class: 'button', href: url('/web/index.html#/details?id=' + item.id), text: 'Tonton di Jellyfin' }, null),
+            h('div', { class: 'muted', style: 'margin-top:8px;', id: 'accessExpiry' }, null)
+          ]);
+        }
+
+        var rentalDays = Number(info.rentalDays) || 0;
+        var options = [];
+        if (info.trakteerAvailable && Number(info.priceIdr) > 0) {
+          options.push({ label: 'Beli permanen via Trakteer', price: formatIdr(info.priceIdr), provider: 'trakteer', rental: false });
+        }
+
+        if (info.sendCryptoAvailable && Number(info.priceUsdt) > 0) {
+          options.push({ label: 'Beli permanen via SendCrypto', price: formatUsdt(info.priceUsdt), provider: 'sendcrypto', rental: false });
+        }
+
+        if (rentalDays > 0) {
+          if (info.trakteerAvailable && Number(info.rentalPriceIdr) > 0) {
+            options.push({ label: 'Sewa ' + rentalDays + ' hari via Trakteer', price: formatIdr(info.rentalPriceIdr), provider: 'trakteer', rental: true });
+          }
+
+          if (info.sendCryptoAvailable && Number(info.rentalPriceUsdt) > 0) {
+            options.push({ label: 'Sewa ' + rentalDays + ' hari via SendCrypto', price: formatUsdt(info.rentalPriceUsdt), provider: 'sendcrypto', rental: true });
+          }
+        }
+
+        var children = [h('h3', { text: 'Konten berbayar (pay-per-view)' }, null)];
+        if (options.length === 0) {
+          children.push(h('div', {
+            class: 'muted',
+            style: 'margin-top:8px;',
+            text: 'Belum ada metode pembayaran yang bisa digunakan untuk item ini. Hubungi administrator.'
+          }, null));
+        }
+
+        options.forEach(function (option) {
+          children.push(h('div', { class: 'row', style: 'margin-top:10px;' }, [
+            h('div', { style: 'flex:1 1 180px;', text: option.label }, null),
+            h('div', { class: 'price', text: option.price }, null),
+            state.token ? h('button', {
+              type: 'button',
+              text: option.rental ? 'Sewa' : 'Beli',
+              onclick: function () {
+                createOrder(item, option.provider, option.rental);
+              }
+            }, null) : null
+          ]));
+        });
+
+        if (!state.token && options.length > 0) {
+          children.push(h('div', { class: 'row', style: 'margin-top:10px;' }, [
+            h('button', {
+              type: 'button',
+              text: 'Login untuk membeli',
+              onclick: function () {
+                el('loginModal').classList.remove('hidden');
+              }
+            }, null)
+          ]));
+        }
+
+        children.push(h('div', { class: 'error', id: 'orderError' }, null));
+        children.push(h('div', { id: 'orderPanel' }, null));
+        return h('div', { class: 'box' }, children);
+      }
+
+      function createOrder(item, provider, rental) {
+        var errorBox = el('orderError');
+        errorBox.textContent = '';
+
+        request('/PayPerView/Orders', {
+          method: 'POST',
+          auth: true,
+          body: { itemId: item.id, provider: provider, rental: Boolean(rental) }
+        }).then(function (order) {
+          renderOrder(item, order);
+          if (String(order.status).toLowerCase() === 'pending') {
+            pollOrder(item, order.id, provider);
+          }
+        }).catch(function (error) {
+          if (error.status === 401) {
+            setToken('', '', false);
+            errorBox.textContent = 'Sesi berakhir. Silakan login kembali.';
+          } else {
+            errorBox.textContent = error.message;
+          }
+        });
+      }
+
+      function renderOrder(item, order) {
+        var panel = el('orderPanel');
+        if (!panel) {
+          return;
+        }
+
+        clear(panel);
+        var status = String(order.status).toLowerCase();
+        var rentalDays = Number(order.rentalDays) || 0;
+        var lines = [
+          h('div', { style: 'margin-top:14px;', text: 'Kode pesanan: ' }, null),
+          h('div', { class: 'code', text: order.reference }, null),
+          h('div', { class: 'muted', style: 'margin-top:6px;', text: 'Jumlah: ' + (order.currency === 'IDR' ? formatIdr(order.amount) : formatUsdt(order.amount)) }, null),
+          h('div', { class: 'muted', style: 'margin-top:6px;', text: rentalDays > 0 ? 'Jenis: sewa ' + rentalDays + ' hari' : 'Jenis: beli permanen' }, null)
+        ];
+
+        if (order.accessExpiresAtUtc) {
+          lines.push(h('div', { class: 'muted', style: 'margin-top:6px;', text: 'Akses berlaku sampai ' + formatDate(order.accessExpiresAtUtc) }, null));
+        }
+
+        if (order.instructions) {
+          lines.push(h('p', { text: order.instructions }, null));
+        }
+
+        var paymentLink = safeLink(order.paymentLink);
+        if (paymentLink && status === 'pending') {
+          lines.push(h('a', {
+            class: 'button',
+            href: paymentLink,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            text: 'Buka halaman pembayaran'
+          }, null));
+        }
+
+        if (status === 'pending') {
+          lines.push(h('div', { class: 'muted', style: 'margin-top:10px;', id: 'orderStatus', text: 'Menunggu pembayaran...' }, null));
+        } else if (status === 'paid') {
+          lines.push(h('div', {
+            class: 'ok',
+            style: 'margin-top:10px;',
+            text: order.accessExpiresAtUtc
+              ? 'Pembayaran berhasil. Akses aktif sampai ' + formatDate(order.accessExpiresAtUtc) + '.'
+              : 'Pembayaran berhasil. Akses sudah aktif.'
+          }, null));
+          lines.push(h('a', {
+            class: 'button',
+            style: 'margin-top:10px;',
+            href: url('/web/index.html#/details?id=' + item.id),
+            text: 'Tonton di Jellyfin'
+          }, null));
+        } else {
+          lines.push(h('div', { class: 'danger', style: 'margin-top:10px;', text: 'Pesanan ' + status + '. Silakan buat pesanan baru.' }, null));
+        }
+
+        lines.forEach(function (line) {
+          panel.appendChild(line);
+        });
+      }
+
+      function pollOrder(item, orderId, provider) {
+        stopPolling();
+        var interval = provider === 'trakteer' ? 20000 : 10000;
+        var deadline = Date.now() + 20 * 60 * 1000;
+        state.pollTimer = window.setInterval(function () {
+          if (Date.now() > deadline) {
+            stopPolling();
+            var statusNode = el('orderStatus');
+            if (statusNode) {
+              statusNode.textContent = 'Pembayaran masih diproses. Muat ulang halaman untuk memeriksa lagi.';
+            }
+
+            return;
+          }
+
+          request('/PayPerView/Orders/' + orderId, { auth: true }).then(function (order) {
+            var status = String(order.status).toLowerCase();
+            if (status === 'pending') {
+              var statusNode = el('orderStatus');
+              if (statusNode) {
+                statusNode.textContent = 'Menunggu pembayaran...';
+              }
+
+              return;
+            }
+
+            stopPolling();
+            renderOrder(item, order);
+          }).catch(function () {
+            // Keep polling; a temporary failure is not a failed payment.
+          });
+        }, interval);
+      }
+
+      function stopPolling() {
+        if (state.pollTimer) {
+          window.clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      // ----- Seasons and episodes -----
+
+      function loadAccessExpiry(info, itemId) {
+        request('/PayPerView/Orders', { auth: true }).then(function (orders) {
+          var target = el('accessExpiry');
+          if (!target) {
+            return;
+          }
+
+          var scope = info.priceItemId || itemId;
+          var permanent = false;
+          var latest = null;
+          (orders || []).forEach(function (order) {
+            if (String(order.status).toLowerCase() !== 'paid') {
+              return;
+            }
+
+            if (order.itemId !== scope && order.itemId !== itemId) {
+              return;
+            }
+
+            if (!order.accessExpiresAtUtc) {
+              permanent = true;
+              return;
+            }
+
+            var expires = new Date(order.accessExpiresAtUtc).getTime();
+            if (!isNaN(expires) && expires > Date.now() && (latest === null || expires > latest)) {
+              latest = expires;
+            }
+          });
+
+          if (permanent || latest === null) {
+            return;
+          }
+
+          target.textContent = 'Akses berlaku sampai ' + new Date(latest).toLocaleString('id-ID') + '.';
+        }).catch(function () {
+          // The expiry is only extra information.
+        });
+      }
+
+      function loadChildren(parentId) {
+        var box = el('childrenBox');
+        if (!box) {
+          return;
+        }
+
+        var query = '/Items?parentId=' + encodeURIComponent(parentId)
+          + '&recursive=false&sortBy=SortName&sortOrder=Ascending'
+          + '&fields=Overview,PrimaryImageAspectRatio&enableUserData=false'
+          + '&startIndex=0&limit=200';
+
+        request(query).then(function (result) {
+          var items = (result && result.items) || [];
+          clear(box);
+          box.appendChild(h('h3', { text: 'Isi folder' }, null));
+          if (items.length === 0) {
+            box.appendChild(h('div', { class: 'muted', text: 'Folder ini kosong.' }, null));
+            return;
+          }
+
+          var list = h('ul', { class: 'list' }, null);
+          items.forEach(function (child) {
+            var tag = child.imageTags && child.imageTags.Primary;
+            list.appendChild(h('li', {
+              onclick: function () {
+                openItem(child.id);
+              }
+            }, [
+              tag ? h('img', { src: imageUrl(child.id, tag, 160), alt: '', loading: 'lazy', onerror: function () { this.remove(); } }, null) : null,
+              h('div', null, [
+                h('div', { text: child.name || '(tanpa judul)' }, null),
+                h('div', { class: 'muted', text: [child.productionYear, formatRuntime(child.runTimeTicks)].filter(Boolean).join(' • ') }, null)
+              ])
+            ]));
+          });
+
+          box.appendChild(list);
+        }).catch(function () {
+          clear(box);
+          box.appendChild(h('h3', { text: 'Isi folder' }, null));
+          box.appendChild(h('div', { class: 'danger', text: 'Gagal memuat isi folder.' }, null));
+        });
+      }
+
+      function loadSeasons(seriesId) {
+        var box = el('episodesBox');
+        if (!box) {
+          return;
+        }
+
+        request('/Shows/' + seriesId + '/Seasons?fields=Overview').then(function (result) {
+          var seasons = (result && result.items) || [];
+          clear(box);
+          box.appendChild(h('h3', { text: 'Episode' }, null));
+          var list = h('ul', { class: 'list' }, null);
+          seasons.forEach(function (season) {
+            list.appendChild(h('li', {
+              onclick: function () {
+                loadEpisodes(seriesId, season);
+              }
+            }, [
+              h('div', { text: season.name || ('Musim ' + (season.indexNumber || '')) }, null)
+            ]));
+          });
+
+          box.appendChild(seasons.length > 0 ? list : h('div', { class: 'muted', text: 'Belum ada musim.' }, null));
+        }).catch(function () {
+          clear(box);
+          box.appendChild(h('h3', { text: 'Episode' }, null));
+          box.appendChild(h('div', { class: 'danger', text: 'Gagal memuat daftar musim.' }, null));
+        });
+      }
+
+      function loadEpisodes(seriesId, season) {
+        var box = el('episodesBox');
+        if (!box) {
+          return;
+        }
+
+        clear(box);
+        box.appendChild(h('h3', { text: season.name || 'Episode' }, null));
+        box.appendChild(h('div', { class: 'muted', text: 'Memuat...' }, null));
+
+        request('/Shows/' + seriesId + '/Episodes?seasonId=' + season.id + '&fields=Overview').then(function (result) {
+          var episodes = (result && result.items) || [];
+          clear(box);
+          box.appendChild(h('h3', { text: season.name || 'Episode' }, null));
+          var list = h('ul', { class: 'list' }, null);
+          episodes.forEach(function (episode) {
+            var tag = episode.imageTags && episode.imageTags.Primary;
+            list.appendChild(h('li', {
+              onclick: function () {
+                openItem(episode.id);
+              }
+            }, [
+              tag ? h('img', { src: imageUrl(episode.id, tag, 160), alt: '', loading: 'lazy', onerror: function () { this.remove(); } }, null) : null,
+              h('div', null, [
+                h('div', { text: (episode.indexNumber ? episode.indexNumber + '. ' : '') + (episode.name || '') }, null),
+                h('div', { class: 'muted', text: formatRuntime(episode.runTimeTicks) }, null)
+              ])
+            ]));
+          });
+
+          box.appendChild(episodes.length > 0 ? list : h('div', { class: 'muted', text: 'Belum ada episode.' }, null));
+        }).catch(function () {
+          clear(box);
+          box.appendChild(h('div', { class: 'danger', text: 'Gagal memuat episode.' }, null));
+        });
+      }
+
+      // ----- Orders -----
+
+      function statusLabel(status) {
+        var map = { pending: 'Menunggu', paid: 'Lunas', expired: 'Kedaluwarsa', failed: 'Gagal' };
+        return map[status] || status;
+      }
+
+      function loadOrderNames() {
+        var missing = state.orders.map(function (order) {
+          return String(order.itemId || '').toLowerCase();
+        }).filter(function (id, index, all) {
+          return id && all.indexOf(id) === index && !state.itemNames[id];
+        });
+
+        if (missing.length === 0) {
+          return Promise.resolve();
+        }
+
+        return request('/Items?ids=' + missing.join(',') + '&enableUserData=false', { auth: true }).then(function (result) {
+          ((result && result.items) || []).forEach(function (item) {
+            state.itemNames[String(item.id).toLowerCase()] = item.name || String(item.id);
+          });
+        }).catch(function () {
+          // The ids stay visible when the names cannot be resolved.
+        });
+      }
+
+      function openOrders() {
+        stopPolling();
+        el('itemModal').classList.add('hidden');
+        el('ordersModal').classList.remove('hidden');
+        var body = el('ordersBody');
+        clear(body);
+        body.appendChild(h('div', { class: 'center muted', text: 'Memuat...' }, null));
+
+        request('/PayPerView/Orders', { auth: true }).then(function (orders) {
+          state.orders = orders || [];
+          return loadOrderNames().then(renderOrders);
+        }).catch(function (error) {
+          if (error.status === 401) {
+            setToken('', '', false);
+          }
+
+          clear(body);
+          body.appendChild(h('div', { class: 'center danger', text: 'Gagal memuat pesanan: ' + error.message }, null));
+        });
+      }
+
+      function renderOrders() {
+        var body = el('ordersBody');
+        clear(body);
+        if (state.orders.length === 0) {
+          body.appendChild(h('div', { class: 'center muted', text: 'Belum ada pesanan.' }, null));
+          return;
+        }
+
+        state.orders.slice().sort(function (a, b) {
+          return new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime();
+        }).forEach(function (order) {
+          var status = String(order.status).toLowerCase();
+          var rentalDays = Number(order.rentalDays) || 0;
+          var amount = String(order.currency).toUpperCase() === 'IDR' ? formatIdr(order.amount) : formatUsdt(order.amount);
+          var actions = [
+            h('button', {
+              type: 'button',
+              class: 'secondary',
+              text: 'Buka item',
+              onclick: function () {
+                el('ordersModal').classList.add('hidden');
+                openItem(order.itemId);
+              }
+            }, null)
+          ];
+
+          var paymentLink = safeLink(order.paymentLink);
+          if (status === 'pending') {
+            if (paymentLink) {
+              actions.push(h('a', {
+                class: 'button',
+                href: paymentLink,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                text: 'Lanjut bayar'
+              }, null));
+            }
+
+            actions.push(h('button', {
+              type: 'button',
+              text: 'Periksa status',
+              onclick: function () {
+                checkOrder(order.id);
+              }
+            }, null));
+          }
+
+          var lines = [
+            h('div', { class: 'line muted', text: [rentalDays > 0 ? 'Sewa ' + rentalDays + ' hari' : 'Beli permanen', amount, order.provider, formatDate(order.createdAtUtc)].join(' • ') }, null),
+            h('div', { class: 'line muted', text: 'Kode: ' + order.reference }, null)
+          ];
+
+          if (status === 'paid') {
+            lines.push(h('div', {
+              class: 'line ok',
+              text: order.accessExpiresAtUtc ? 'Akses berlaku sampai ' + formatDate(order.accessExpiresAtUtc) + '.' : 'Akses permanen.'
+            }, null));
+          } else if (status === 'pending') {
+            lines.push(h('div', { class: 'line muted', text: 'Menunggu pembayaran sampai ' + formatDate(order.expiresAtUtc) + '.' }, null));
+          } else {
+            lines.push(h('div', { class: 'line danger', text: 'Pesanan ' + statusLabel(status).toLowerCase() + '.' }, null));
+          }
+
+          body.appendChild(h('div', { class: 'box order' }, [
+            h('div', { class: 'row' }, [
+              h('h3', { style: 'flex:1 1 200px;', text: state.itemNames[String(order.itemId).toLowerCase()] || String(order.itemId) }, null),
+              h('span', { class: 'pill ' + status, text: statusLabel(status) }, null)
+            ]),
+            h('div', null, lines),
+            h('div', { class: 'row', style: 'margin-top:10px;' }, actions)
+          ]));
+        });
+      }
+
+      function checkOrder(orderId) {
+        request('/PayPerView/Orders/' + orderId, { auth: true }).then(function (updated) {
+          state.orders = state.orders.map(function (candidate) {
+            return candidate.id === updated.id ? updated : candidate;
+          });
+
+          renderOrders();
+        }).catch(function (error) {
+          var body = el('ordersBody');
+          clear(body);
+          body.appendChild(h('div', { class: 'center danger', text: 'Gagal memeriksa pesanan: ' + error.message }, null));
+        });
+      }
+
+      // ----- Login -----
+
+      function submitLogin(event) {
+        event.preventDefault();
+        var errorBox = el('loginError');
+        errorBox.textContent = '';
+        el('loginSubmit').disabled = true;
+
+        fetch(url('/Users/AuthenticateByName'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': ACCEPT,
+            'Authorization': authHeader(false)
+          },
+          body: JSON.stringify({ Username: el('username').value, Pw: el('password').value })
+        }).then(function (response) {
+          return response.text().then(function (text) {
+            var data = null;
+            if (text) {
+              try {
+                data = JSON.parse(text);
+              } catch (e) {
+                data = null;
+              }
+            }
+
+            if (!response.ok) {
+              throw new Error((data && (data.message || data.detail)) || 'Login gagal.');
+            }
+
+            return data;
+          });
+        }).then(function (result) {
+          setToken(
+            result.accessToken,
+            (result.user && result.user.name) || el('username').value,
+            Boolean(result.user && result.user.policy && result.user.policy.isAdministrator));
+          el('password').value = '';
+          el('loginModal').classList.add('hidden');
+          refreshOpenItem();
+        }).catch(function (error) {
+          errorBox.textContent = error.message;
+        }).then(function () {
+          el('loginSubmit').disabled = false;
+        });
+      }
+
+      function refreshOpenItem() {
+        if (el('itemModal').classList.contains('hidden') || !state.openItemId) {
+          return;
+        }
+
+        openItem(state.openItemId);
+      }
+
+      // ----- Wiring -----
+
+      function runSearch() {
+        var term = el('search').value.trim();
+        if (!term) {
+          if (state.viewId) {
+            selectView(state.viewId);
+          }
+
+          return;
+        }
+
+        state.mode = 'search';
+        state.search = term;
+        Array.prototype.forEach.call(el('views').children, function (button) {
+          button.classList.remove('active');
+        });
+
+        loadItems(true);
+      }
+
+      function init() {
+        updateUserLabel();
+        el('loginForm').addEventListener('submit', submitLogin);
+        el('loginButton').addEventListener('click', function () {
+          el('loginError').textContent = '';
+          el('loginModal').classList.remove('hidden');
+        });
+        el('logoutButton').addEventListener('click', function () {
+          setToken('', '', false);
+          el('ordersModal').classList.add('hidden');
+          refreshOpenItem();
+        });
+        el('ordersButton').addEventListener('click', openOrders);
+        el('adminLink').href = url('/public/admin.html');
+        el('moreButton').addEventListener('click', function () {
+          loadItems(false);
+        });
+        el('search').addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            runSearch();
+          }
+        });
+
+        var searchTimer = null;
+        el('search').addEventListener('input', function () {
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(runSearch, 400);
+        });
+
+        Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (button) {
+          button.addEventListener('click', function () {
+            el(button.getAttribute('data-close')).classList.add('hidden');
+            if (button.getAttribute('data-close') === 'itemModal') {
+              stopPolling();
+            }
+          });
+        });
+
+        loadStatus().then(function (enabled) {
+          if (enabled) {
+            return loadViews();
+          }
+
+          return null;
+        }).catch(function (error) {
+          showNotice('Gagal memuat katalog: ' + error.message, true);
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

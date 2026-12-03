@@ -63,8 +63,13 @@ namespace Jellyfin.Api.Auth.DefaultAuthorizationPolicy
                 throw new ResourceNotFoundException();
             }
 
+            // The public catalog user is only mapped after the public library access service has
+            // checked its own network restriction, so the remote access permission of the
+            // underlying user account does not apply to it.
+            var isPublicCatalog = context.User.HasClaim(InternalClaimTypes.IsPublicCatalog, bool.TrueString);
+
             // User cannot access remotely and user is remote
-            if (!isInLocalNetwork && !user.HasPermission(PermissionKind.EnableRemoteAccess))
+            if (!isInLocalNetwork && !isPublicCatalog && !user.HasPermission(PermissionKind.EnableRemoteAccess))
             {
                 context.Fail();
                 return Task.CompletedTask;

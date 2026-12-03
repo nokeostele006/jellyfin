@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Jellyfin.Api.Attributes;
 using Jellyfin.Api.Extensions;
 using Jellyfin.Api.Helpers;
+using Jellyfin.Api.PayPerView;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
@@ -48,6 +49,7 @@ public class VideoAttachmentsController : BaseJellyfinApiController
     /// <response code="404">Video or attachment not found.</response>
     /// <returns>An <see cref="FileStreamResult"/> containing the attachment stream on success, or a <see cref="NotFoundResult"/> if the attachment could not be found.</returns>
     [HttpGet("{videoId}/{mediaSourceId}/Attachments/{index}")]
+    [ServiceFilter(typeof(PayPerViewPlaybackFilter))]
     [ProducesFile(MediaTypeNames.Application.Octet)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
