@@ -9,6 +9,8 @@ using System.Text;
 using Emby.Server.Implementations.EntryPoints;
 using Emby.Server.Implementations.Localization;
 using Jellyfin.Api.Middleware;
+using Jellyfin.Api.PayPerView;
+using Jellyfin.Api.PublicAccess;
 using Jellyfin.Database.Implementations;
 using Jellyfin.LiveTv.Extensions;
 using Jellyfin.LiveTv.Recordings;
@@ -78,6 +80,14 @@ namespace Jellyfin.Server
             services.AddCustomAuthentication();
 
             services.AddJellyfinApiAuthorization();
+
+            // Public library catalog and pay-per-view
+            services.AddSingleton<IPublicLibraryAccessService, PublicLibraryAccessService>();
+            services.AddSingleton<PayPerViewStore>();
+            services.AddSingleton<IPayPerViewPaymentProvider, TrakteerPaymentProvider>();
+            services.AddSingleton<IPayPerViewPaymentProvider, SendCryptoPaymentProvider>();
+            services.AddSingleton<IPayPerViewService, PayPerViewService>();
+            services.AddSingleton<PayPerViewPlaybackFilter>();
 
             var productHeader = new ProductInfoHeaderValue(
                 _serverApplicationHost.Name.Replace(' ', '-'),

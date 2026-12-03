@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using AutoFixture;
 using AutoFixture.AutoMoq;
 using Jellyfin.Api.Auth;
 using Jellyfin.Api.Constants;
+using Jellyfin.Api.PublicAccess;
 using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
@@ -27,6 +29,8 @@ namespace Jellyfin.Api.Tests.Auth
 
         private readonly Mock<IAuthService> _jellyfinAuthServiceMock;
 
+        private readonly Mock<IPublicLibraryAccessService> _publicLibraryAccessServiceMock;
+
         private readonly CustomAuthenticationHandler _sut;
         private readonly AuthenticationScheme _scheme;
 
@@ -41,6 +45,9 @@ namespace Jellyfin.Api.Tests.Auth
             AllowFixtureCircularDependencies();
 
             _jellyfinAuthServiceMock = _fixture.Freeze<Mock<IAuthService>>();
+            _publicLibraryAccessServiceMock = _fixture.Freeze<Mock<IPublicLibraryAccessService>>();
+            _publicLibraryAccessServiceMock.Setup(s => s.TryGetPublicUser(It.IsAny<HttpRequest>()))
+                .Returns((User?)null);
             var optionsMonitorMock = _fixture.Freeze<Mock<IOptionsMonitor<AuthenticationSchemeOptions>>>();
             var serviceProviderMock = _fixture.Freeze<Mock<IServiceProvider>>();
             var authenticationServiceMock = _fixture.Freeze<Mock<IAuthenticationService>>();
@@ -125,6 +132,74 @@ namespace Jellyfin.Api.Tests.Auth
             var authenticatedResult = await _sut.AuthenticateAsync();
 
             Assert.Equal(_scheme.Name, authenticatedResult.Ticket?.AuthenticationScheme);
+        }
+
+        [Fact]
+        public async Task HandleAuthenticateAsyncShouldProvideNoResultWithoutTokenWhenPublicAccessIsDisabled()
+        {
+            SetupNoToken();
+
+            var authenticateResult = await _sut.AuthenticateAsync();
+
+            Assert.False(authenticateResult.Succeeded);
+            Assert.True(authenticateResult.None);
+        }
+
+        [Fact]
+        public async Task HandleAuthenticateAsyncShouldSucceedWithPublicUserWithoutToken()
+        {
+            SetupNoToken();
+            var publicUser = SetupPublicUser();
+
+            var authenticateResult = await _sut.AuthenticateAsync();
+
+            Assert.True(authenticateResult.Succeeded);
+            Assert.Null(authenticateResult.Failure);
+            Assert.Equal(_scheme.Name, authenticateResult.Ticket?.AuthenticationScheme);
+            Assert.True(authenticateResult.Principal?.HasClaim(ClaimTypes.Name, publicUser.Username));
+            Assert.True(authenticateResult.Principal?.HasClaim(ClaimTypes.Role, UserRoles.User));
+            Assert.True(authenticateResult.Principal?.HasClaim(
+                InternalClaimTypes.UserId,
+                publicUser.Id.ToString("N", CultureInfo.InvariantCulture)));
+            Assert.True(authenticateResult.Principal?.HasClaim(InternalClaimTypes.Token, string.Empty));
+            Assert.True(authenticateResult.Principal?.HasClaim(InternalClaimTypes.IsApiKey, bool.FalseString));
+            Assert.True(authenticateResult.Principal?.HasClaim(InternalClaimTypes.IsPublicCatalog, bool.TrueString));
+        }
+
+        [Fact]
+        public async Task HandleAuthenticateAsyncShouldNotUsePublicUserWithToken()
+        {
+            var authorizationInfo = SetupUser();
+            SetupPublicUser();
+
+            var authenticateResult = await _sut.AuthenticateAsync();
+
+            Assert.True(authenticateResult.Succeeded);
+            Assert.NotNull(authorizationInfo.User);
+            Assert.True(authenticateResult.Principal?.HasClaim(ClaimTypes.Name, authorizationInfo.User.Username));
+            Assert.True(authenticateResult.Principal?.HasClaim(InternalClaimTypes.Token, "fake-token"));
+            Assert.False(authenticateResult.Principal?.HasClaim(InternalClaimTypes.IsPublicCatalog, bool.TrueString));
+        }
+
+        private void SetupNoToken()
+        {
+            _jellyfinAuthServiceMock.Setup(
+                    a => a.Authenticate(
+                        It.IsAny<HttpRequest>()))
+                .Returns(Task.FromResult(new AuthorizationInfo()));
+        }
+
+        private User SetupPublicUser()
+        {
+            var publicUser = _fixture.Create<User>();
+            publicUser.AddDefaultPermissions();
+            publicUser.AddDefaultPreferences();
+            publicUser.SetPermission(PermissionKind.IsAdministrator, false);
+
+            _publicLibraryAccessServiceMock.Setup(s => s.TryGetPublicUser(It.IsAny<HttpRequest>()))
+                .Returns(publicUser);
+
+            return publicUser;
         }
 
         private AuthorizationInfo SetupUser(bool isAdmin = false)

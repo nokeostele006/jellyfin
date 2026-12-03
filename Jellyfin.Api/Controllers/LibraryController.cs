@@ -11,6 +11,7 @@ using Jellyfin.Api.Extensions;
 using Jellyfin.Api.Helpers;
 using Jellyfin.Api.ModelBinders;
 using Jellyfin.Api.Models.LibraryDtos;
+using Jellyfin.Api.PayPerView;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
@@ -107,6 +108,7 @@ public class LibraryController : BaseJellyfinApiController
     /// <response code="404">Item not found.</response>
     /// <returns>A <see cref="FileStreamResult"/> with the original file.</returns>
     [HttpGet("Items/{itemId}/File")]
+    [ServiceFilter(typeof(PayPerViewPlaybackFilter))]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -667,6 +669,7 @@ public class LibraryController : BaseJellyfinApiController
     /// <returns>A <see cref="FileResult"/> containing the media stream.</returns>
     /// <exception cref="ArgumentException">User can't download or item can't be downloaded.</exception>
     [HttpGet("Items/{itemId}/Download")]
+    [ServiceFilter(typeof(PayPerViewPlaybackFilter))]
     [Authorize(Policy = Policies.Download)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
